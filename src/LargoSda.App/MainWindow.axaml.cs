@@ -56,6 +56,25 @@ public partial class MainWindow : Window
         if (ViewModel is { } vm) vm.Page = Page.Codes;
     }
 
+    private void OnShowRecovery(object? sender, RoutedEventArgs e)
+    {
+        if (ViewModel is { } vm) vm.Page = Page.Recovery;
+    }
+
+    private async void OnCopyRecoveryCode(object? sender, RoutedEventArgs e)
+    {
+        if (ViewModel is { } vm) await vm.CopyRevocationAsync(SetClipboard, AccountOf(sender));
+    }
+
+    private void OnAskUnlink(object? sender, RoutedEventArgs e) => ViewModel?.AskUnlink(AccountOf(sender));
+
+    private void OnUnlinkCancel(object? sender, RoutedEventArgs e) => ViewModel?.CancelUnlink();
+
+    private async void OnUnlinkConfirm(object? sender, RoutedEventArgs e)
+    {
+        if (ViewModel is { } vm) await vm.ConfirmUnlinkAsync();
+    }
+
     private void OnShowConfirmations(object? sender, RoutedEventArgs e)
     {
         if (ViewModel is { } vm) vm.Page = Page.Confirmations;
@@ -214,6 +233,30 @@ public partial class MainWindow : Window
     private void OnAddAccount(object? sender, RoutedEventArgs e) => ViewModel?.StartLink();
 
     private void OnChooseLogin(object? sender, RoutedEventArgs e) => ViewModel?.Link?.ChooseLogin();
+
+    private void OnChooseBatch(object? sender, RoutedEventArgs e) => ViewModel?.Link?.ChooseBatch();
+
+    private async void OnMenuOpenMail(object? sender, RoutedEventArgs e)
+    {
+        if (ViewModel is { } vm) await vm.OpenMailAsync(AccountOf(sender));
+    }
+
+    private async void OnMenuSignOutMail(object? sender, RoutedEventArgs e)
+    {
+        if (ViewModel is { } vm) await vm.SignOutMailAsync(AccountOf(sender));
+    }
+
+    private void OnMailManual(object? sender, RoutedEventArgs e) => ViewModel?.Link?.EnterManually();
+
+    private async void OnMenuCopyMail(object? sender, RoutedEventArgs e)
+    {
+        if (ViewModel is { } vm) await vm.CopyMailAsync(SetClipboard, false, AccountOf(sender));
+    }
+
+    private async void OnMenuCopyMailPassword(object? sender, RoutedEventArgs e)
+    {
+        if (ViewModel is { } vm) await vm.CopyMailAsync(SetClipboard, true, AccountOf(sender));
+    }
 
     private async void OnChooseMaFile(object? sender, RoutedEventArgs e)
     {

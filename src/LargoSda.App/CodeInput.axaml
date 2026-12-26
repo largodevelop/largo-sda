@@ -7,11 +7,11 @@
       <Setter Property="Width" Value="44" />
       <Setter Property="Height" Value="46" />
       <Setter Property="Margin" Value="7,0" />
-      <Setter Property="BorderBrush" Value="#3F3F46" />
+      <Setter Property="BorderBrush" Value="{DynamicResource TextFaint}" />
       <Setter Property="BorderThickness" Value="0,0,0,2" />
     </Style>
     <Style Selector="Border.cell.active">
-      <Setter Property="BorderBrush" Value="{StaticResource Brand}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brand}" />
     </Style>
     <Style Selector="Border.cell TextBlock">
       <Setter Property="FontFamily" Value="{StaticResource Mono}" />

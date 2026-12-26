@@ -34,8 +34,18 @@ public sealed class AccountViewModel(MaFile file, PasswordStore passwords) : Obs
     public string Name => File.AccountName;
     public string SteamId => File.SteamId == 0 ? "—" : File.SteamId.ToString();
     public bool HasSession => SteamAccountService.HasSession(File);
+    /// <summary>R-code from the maFile; null when the file has none.</summary>
+    public string? RevocationCode => string.IsNullOrWhiteSpace(File.RevocationCode) ? null : File.RevocationCode.Trim();
+    public bool HasRevocation => RevocationCode is not null;
+    public string RevocationText => RevocationCode ?? "нет кода";
+
     public bool HasPassword => passwords.Has(Name);
     public string? Password => passwords.Get(Name);
+
+    /// <summary>Outlook/Hotmail saved for this account when it was added.</summary>
+    public string? MailAddress => MailStore.Shared.MailOf(Name);
+    public bool HasMail => MailAddress is not null;
+    public string? MailPassword => MailAddress is { } mail ? MailStore.Shared.GetPassword(mail) : null;
 
     public string Code
     {
@@ -79,7 +89,7 @@ public sealed class ConfirmationViewModel(Confirmation confirmation) : Observabl
     }
 }
 
-public enum Page { Codes, Confirmations }
+public enum Page { Codes, Confirmations, Recovery }
 
 /// <summary>What to do right after the password dialog saves.</summary>
 public enum AfterPassword { None, CopyPassword, CopyLoginPassword }
@@ -90,6 +100,7 @@ public sealed class MainViewModel : ObservableObject
     private readonly SteamTime _time = new();
     private readonly HttpClient _http;
     private readonly SteamAccountService _steam;
+    private readonly MailCodeService _mail;
     private readonly List<AccountViewModel> _all = [];
     private PasswordStore _passwords = null!;
 
@@ -201,7 +212,7 @@ public sealed class MainViewModel : ObservableObject
             Timeout = TimeSpan.FromSeconds(20),
         };
         _steam = new SteamAccountService(_http, _time);
-
+        _mail = new MailCodeService(_http, _settings, MailStore.Shared);
         Directory.CreateDirectory(Folder);
         WatchFolder();
         Reload();
@@ -217,13 +228,122 @@ public sealed class MainViewModel : ObservableObject
         set
         {
             if (!Set(ref _page, value)) return;
-            Raise(nameof(IsCodesPage), nameof(IsConfirmationsPage));
+            Raise(nameof(IsCodesPage), nameof(IsConfirmationsPage), nameof(IsRecoveryPage), nameof(PageTitleText));
             if (value == Page.Confirmations) _ = LoadConfirmationsAsync();
         }
     }
 
     public bool IsCodesPage => Page == Page.Codes;
     public bool IsConfirmationsPage => Page == Page.Confirmations;
+    public bool IsRecoveryPage => Page == Page.Recovery;
+
+    public string PageTitleText => Page switch
+    {
+        Page.Confirmations => "Подтверждения",
+        Page.Recovery => "Восстановление",
+        _ => "Аккаунты",
+    };
+
+    // ---------- Recovery codes and unlinking Guard ----------
+
+    private AccountViewModel? _unlinkAccount;
+    private string _unlinkError = "";
+    private bool _unlinkBusy;
+
+    /// <summary>Account the "Отвязать Guard" dialog is about; null when it is closed.</summary>
+    public AccountViewModel? UnlinkAccount
+    {
+        get => _unlinkAccount;
+        private set
+        {
+            if (Set(ref _unlinkAccount, value)) Raise(nameof(IsUnlinking));
+        }
+    }
+
+    public bool IsUnlinking => UnlinkAccount is not null;
+
+    public string UnlinkError
+    {
+        get => _unlinkError;
+        private set
+        {
+            if (Set(ref _unlinkError, value)) Raise(nameof(HasUnlinkError));
+        }
+    }
+
+    public bool HasUnlinkError => UnlinkError.Length > 0;
+
+    public bool UnlinkBusy
+    {
+        get => _unlinkBusy;
+        private set
+        {
+            if (Set(ref _unlinkBusy, value)) Raise(nameof(UnlinkNotBusy));
+        }
+    }
+
+    public bool UnlinkNotBusy => !UnlinkBusy;
+
+    public void AskUnlink(AccountViewModel? account)
+    {
+        if (account is not { HasRevocation: true }) return;
+        UnlinkError = "";
+        UnlinkAccount = account;
+    }
+
+    public void CancelUnlink()
+    {
+        if (UnlinkBusy) return;
+        UnlinkAccount = null;
+    }
+
+    public async Task ConfirmUnlinkAsync()
+    {
+        if (UnlinkAccount is not { } account || UnlinkBusy) return;
+        UnlinkBusy = true;
+        UnlinkError = "";
+        try
+        {
+            var result = await _steam.RemoveAuthenticatorAsync(account.File);
+            if (!result.Success)
+            {
+                UnlinkError = AuthenticatorRemover.Describe(result);
+                return;
+            }
+
+            // Steam has removed Guard: keep the maFile (R-code, secrets) aside, do not delete it.
+            UnlinkAccount = null;
+            try
+            {
+                if (account.File.FilePath is { } path) UnlinkedFiles.Archive(path, Folder);
+                ShowNotice($"Guard отвязан: {account.Name}. Файл — в папке «{UnlinkedFiles.FolderName}»");
+            }
+            catch (Exception ex)
+            {
+                ShowNotice($"Guard отвязан, но файл не удалось перенести: {ex.Message}");
+            }
+            Reload();
+        }
+        catch (SessionExpiredException)
+        {
+            UnlinkError = "Сессия аккаунта истекла — войдите в аккаунт заново (раздел «Подтверждения») и повторите.";
+        }
+        catch (Exception ex)
+        {
+            UnlinkError = Describe(ex);
+        }
+        finally
+        {
+            UnlinkBusy = false;
+        }
+    }
+
+    public async Task CopyRevocationAsync(Func<string, Task> setClipboard, AccountViewModel? account = null)
+    {
+        account ??= Selected;
+        if (account?.RevocationCode is { } code) await CopyAsync(setClipboard, code, "R-код скопирован");
+        else ShowHint("У этого аккаунта нет R-кода");
+    }
 
     // ---------- Accounts & codes ----------
 
@@ -480,6 +600,55 @@ public sealed class MainViewModel : ObservableObject
             AskPassword(account, AfterPassword.CopyPassword, setClipboard);
     }
 
+    /// <summary>"Открыть почту": shows the mail window of the account (it signs in by itself when the profile remembers it).</summary>
+    public async Task OpenMailAsync(AccountViewModel? account)
+    {
+        account ??= Selected;
+        if (account?.MailAddress is not { } email)
+        {
+            ShowHint("Для этого аккаунта почта не сохранена");
+            return;
+        }
+        try
+        {
+            await _mail.OpenWindowAsync(email);
+        }
+        catch (Exception ex)
+        {
+            ShowNotice("Не удалось открыть почту: " + ex.Message);
+        }
+    }
+
+    /// <summary>"Выйти из почты": closes the window and forgets the sign-in of this mailbox.</summary>
+    public async Task SignOutMailAsync(AccountViewModel? account)
+    {
+        account ??= Selected;
+        if (account?.MailAddress is not { } email) return;
+        await _mail.SignOutAsync(email);
+        ShowHint("Вышли из почты");
+    }
+
+    /// <summary>Copies the mailbox address or its password saved for the account.</summary>
+    public async Task CopyMailAsync(Func<string, Task> setClipboard, bool password, AccountViewModel? account = null)
+    {
+        account ??= Selected;
+        if (account is null) return;
+        if (account.MailAddress is null)
+        {
+            ShowHint("Для этого аккаунта почта не сохранена");
+            return;
+        }
+        if (password)
+        {
+            if (account.MailPassword is { Length: > 0 } text) await CopyAsync(setClipboard, text, "Пароль почты скопирован");
+            else ShowHint("Пароль почты не сохранён");
+        }
+        else
+        {
+            await CopyAsync(setClipboard, account.MailAddress, "Почта скопирована");
+        }
+    }
+
     private async Task CopyAsync(Func<string, Task> setClipboard, string? text, string hint)
     {
         if (string.IsNullOrEmpty(text)) return;
@@ -607,7 +776,7 @@ public sealed class MainViewModel : ObservableObject
 
     public void StartLink()
     {
-        Link = new LinkViewModel(_http, _time, Folder, OnLinkClosed);
+        Link = new LinkViewModel(_http, _time, Folder, OnLinkClosed, _mail);
 #if DEBUG
         if (Environment.GetEnvironmentVariable("LARGO_SDA_PREVIEW_LINK") is { Length: > 0 } step)
             Link.Preview(step);
@@ -617,6 +786,13 @@ public sealed class MainViewModel : ObservableObject
     private void OnLinkClosed(LinkViewModel link)
     {
         Link = null;
+        if (link.BatchAdded > 0)
+        {
+            Search = "";
+            Page = Page.Codes;
+            Reload();
+            return;
+        }
         if (link.CreatedFile is not { } path) return;
 
         if (link.RememberPassword && !string.IsNullOrEmpty(link.Password))

@@ -12,6 +12,12 @@ public sealed class AppSettings
     /// <summary>Null means the app's own folder.</summary>
     public string? MaFilesFolder { get; set; }
 
+    /// <summary>
+    /// Application (client) ID of the Microsoft app used to read Steam codes from Outlook/Hotmail.
+    /// Empty = the built-in <see cref="LargoSda.Core.MicrosoftOAuth.DefaultClientId"/>.
+    /// </summary>
+    public string MicrosoftClientId { get; set; } = "";
+
     private static readonly string AppDir = AppContext.BaseDirectory;
     private static readonly string PortablePath = Path.Combine(AppDir, "LargoSDA.settings.json");
 
@@ -20,6 +26,10 @@ public sealed class AppSettings
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "LargoSDA", "settings.json");
 
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
+
+    /// <summary>Folder next to the settings file (not the maFiles folder, so secrets never travel with it).</summary>
+    public static string DataDir =>
+        File.Exists(PortablePath) || AppDirWritable() ? AppDir : Path.GetDirectoryName(FallbackPath)!;
 
     public static string DefaultFolder => Path.Combine(AppDir, "maFiles");
 

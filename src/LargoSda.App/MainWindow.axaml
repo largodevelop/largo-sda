@@ -1,6 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:app="using:LargoSda.App"
+        xmlns:sys="using:System"
         x:Class="LargoSda.App.MainWindow"
         x:DataType="app:MainViewModel"
         Title="Largo SDA"
@@ -9,44 +10,44 @@
         WindowStartupLocation="CenterScreen"
         ExtendClientAreaToDecorationsHint="True"
         ExtendClientAreaChromeHints="NoChrome"
-        ExtendClientAreaTitleBarHeightHint="34">
+        ExtendClientAreaTitleBarHeightHint="38">
 
   <Window.Styles>
     <!-- maFiles drop zone: dashed frame, lights up while something is dragged over the window -->
     <Style Selector="Rectangle.drop-frame">
-      <Setter Property="Stroke" Value="{StaticResource LineStrong}" />
+      <Setter Property="Stroke" Value="{DynamicResource LineStrong}" />
       <Setter Property="StrokeThickness" Value="1" />
       <Setter Property="StrokeDashArray" Value="4,3" />
-      <Setter Property="RadiusX" Value="6" />
-      <Setter Property="RadiusY" Value="6" />
+      <Setter Property="RadiusX" Value="12" />
+      <Setter Property="RadiusY" Value="12" />
       <Setter Property="Fill" Value="Transparent" />
     </Style>
     <Style Selector="Rectangle.drop-frame.dragging">
-      <Setter Property="Stroke" Value="{StaticResource Brand}" />
-      <Setter Property="Fill" Value="#14EFA3BE" />
+      <Setter Property="Stroke" Value="{DynamicResource Brand}" />
+      <Setter Property="Fill" Value="{DynamicResource Drop}" />
     </Style>
     <Style Selector="Border.card">
-      <Setter Property="Background" Value="{StaticResource BgRaised}" />
-      <Setter Property="BorderBrush" Value="{StaticResource LineStrong}" />
+      <Setter Property="Background" Value="{DynamicResource BgRaised}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource LineStrong}" />
       <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="CornerRadius" Value="14" />
     </Style>
     <!-- Steam-like code entry block -->
     <Style Selector="Border.code-card">
-      <Setter Property="Background" Value="#1C1C1F" />
-      <Setter Property="BorderBrush" Value="{StaticResource LineStrong}" />
+      <Setter Property="Background" Value="{DynamicResource BgRaised}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource LineStrong}" />
       <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="CornerRadius" Value="14" />
       <Setter Property="Padding" Value="20,18" />
     </Style>
     <Style Selector="Border.code-well">
-      <Setter Property="Background" Value="#141416" />
-      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Background" Value="{DynamicResource BgInput}" />
+      <Setter Property="CornerRadius" Value="9" />
       <Setter Property="Padding" Value="16,12,16,14" />
       <Setter Property="HorizontalAlignment" Value="Center" />
     </Style>
     <Style Selector="Path.code-icon">
-      <Setter Property="Stroke" Value="{StaticResource Brand}" />
+      <Setter Property="Stroke" Value="{DynamicResource Brand}" />
       <Setter Property="StrokeThickness" Value="2" />
       <Setter Property="StrokeLineCap" Value="Round" />
       <Setter Property="StrokeJoin" Value="Round" />
@@ -54,19 +55,19 @@
     </Style>
     <!-- Segmented "log : pass" control -->
     <Style Selector="Border.segmented">
-      <Setter Property="BorderBrush" Value="{StaticResource LineStrong}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource LineStrong}" />
       <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="CornerRadius" Value="9" />
       <Setter Property="ClipToBounds" Value="True" />
     </Style>
     <Style Selector="Button.seg">
-      <Setter Property="Height" Value="28" />
+      <Setter Property="Height" Value="32" />
       <Setter Property="Padding" Value="0" />
       <Setter Property="CornerRadius" Value="0" />
       <Setter Property="BorderThickness" Value="0" />
       <Setter Property="Background" Value="Transparent" />
-      <Setter Property="Foreground" Value="{StaticResource TextSecondary}" />
-      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+      <Setter Property="FontSize" Value="13" />
       <Setter Property="FontWeight" Value="Medium" />
       <Setter Property="HorizontalAlignment" Value="Stretch" />
       <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -74,65 +75,70 @@
       <Setter Property="Cursor" Value="Hand" />
     </Style>
     <Style Selector="Button.seg.left">
-      <Setter Property="CornerRadius" Value="5,0,0,5" />
+      <Setter Property="CornerRadius" Value="8,0,0,8" />
     </Style>
     <Style Selector="Button.seg.right">
-      <Setter Property="CornerRadius" Value="0,5,5,0" />
+      <Setter Property="CornerRadius" Value="0,8,8,0" />
     </Style>
     <Style Selector="Button.seg:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="#E4E4E7" />
-      <Setter Property="Foreground" Value="{StaticResource BtnSolidText}" />
+      <Setter Property="Background" Value="{DynamicResource BgHover}" />
+      <Setter Property="Foreground" Value="{DynamicResource Text}" />
     </Style>
     <Style Selector="Button.seg:pressed /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="#CCE4E4E7" />
-      <Setter Property="Foreground" Value="{StaticResource BtnSolidText}" />
+      <Setter Property="Background" Value="{DynamicResource BgSelected}" />
+      <Setter Property="Foreground" Value="{DynamicResource Text}" />
     </Style>
     <Style Selector="Button.choice">
       <Setter Property="HorizontalAlignment" Value="Stretch" />
       <Setter Property="HorizontalContentAlignment" Value="Stretch" />
       <Setter Property="Padding" Value="16,14" />
-      <Setter Property="CornerRadius" Value="8" />
-      <Setter Property="Background" Value="#1C1C1F" />
-      <Setter Property="BorderBrush" Value="{StaticResource LineStrong}" />
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="Background" Value="{DynamicResource BgRaised}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource LineStrong}" />
       <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="Foreground" Value="{StaticResource Text}" />
+      <Setter Property="Foreground" Value="{DynamicResource Text}" />
       <Setter Property="Cursor" Value="Hand" />
     </Style>
     <Style Selector="Button.choice:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="#232327" />
-      <Setter Property="BorderBrush" Value="{StaticResource Brand}" />
-      <Setter Property="Foreground" Value="{StaticResource Text}" />
+      <Setter Property="Background" Value="{DynamicResource BgHover}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brand}" />
+      <Setter Property="Foreground" Value="{DynamicResource Text}" />
     </Style>
     <Style Selector="Border.tag">
-      <Setter Property="BorderBrush" Value="{StaticResource LineStrong}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource LineStrong}" />
       <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="CornerRadius" Value="9" />
       <Setter Property="Padding" Value="7,2" />
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
   </Window.Styles>
 
-  <Grid RowDefinitions="34,*" DragDrop.AllowDrop="True">
+  <Grid RowDefinitions="38,*" DragDrop.AllowDrop="True">
 
     <!-- Update download: a thin line on the bottom edge of the titlebar -->
     <ProgressBar Grid.Row="0" Height="2" MinHeight="2" VerticalAlignment="Bottom" Minimum="0" Maximum="1" ZIndex="5"
                  Value="{Binding UpdateProgress}" IsVisible="{Binding UpdateBusy}" IsHitTestVisible="False"
-                 Foreground="{StaticResource Brand}" Background="Transparent" />
+                 Foreground="{DynamicResource Brand}" Background="Transparent" />
 
     <!-- ============ Titlebar ============ -->
-    <Border Grid.Row="0" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1">
-      <Grid x:Name="TitleBar" Background="{StaticResource Bg}" ColumnDefinitions="*,Auto,*"
+    <Border Grid.Row="0">
+      <Grid x:Name="TitleBar" Background="{DynamicResource Bg}" ColumnDefinitions="*,Auto,*"
             PointerPressed="OnTitleBarPressed" DoubleTapped="OnTitleBarDoubleTapped">
-        <TextBlock Classes="mono" Text="{Binding Version}" FontSize="11" Margin="14,0"
-                   Foreground="{StaticResource TextFaint}" VerticalAlignment="Center" IsHitTestVisible="False" />
-
-        <Image Grid.Column="1" Source="/Assets/brand.png" Width="27" Height="27" IsHitTestVisible="False"
-               Classes="brand-mark" Classes.online="{Binding TimeSynced}"
-               ToolTip.Tip="{Binding TimeStatus}" />
+        <StackPanel Orientation="Horizontal" Spacing="7" Margin="12,0,0,0">
+          <!-- знак красится в цвет темы: бледно-розовый на светлом фоне не виден -->
+          <Border Width="24" Height="24" VerticalAlignment="Center" Background="{DynamicResource Brand}"
+                  Classes="brand-mark" Classes.online="{Binding TimeSynced}" ToolTip.Tip="{Binding TimeStatus}">
+            <Border.OpacityMask>
+              <ImageBrush Source="avares://LargoSDA/Assets/brand.png" />
+            </Border.OpacityMask>
+          </Border>
+          <TextBlock Text="Largo SDA" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" IsHitTestVisible="False" />
+          <TextBlock Text="{Binding Version}" FontSize="12.5" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" IsHitTestVisible="False" />
+        </StackPanel>
 
         <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right">
           <Button Classes="caption" IsVisible="{Binding UpdateAvailable}" Click="OnUpdate" ToolTip.Tip="{Binding UpdateHint}" AutomationProperties.Name="Обновить">
-            <Path Classes="icon" Data="M5,10 V1.5 M1.5,5 L5,1.5 L8.5,5" Stroke="{StaticResource Brand}" StrokeThickness="1.6" />
+            <Path Classes="icon" Data="M5,10 V1.5 M1.5,5 L5,1.5 L8.5,5" Stroke="{DynamicResource Brand}" StrokeThickness="1.6" />
           </Button>
           <Button Classes="caption" Click="OnMinimize" ToolTip.Tip="Свернуть" AutomationProperties.Name="Свернуть">
             <Path Classes="icon" Data="M0,0.5 H10" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1" />
@@ -147,22 +153,19 @@
       </Grid>
     </Border>
 
-    <Grid Grid.Row="1" ColumnDefinitions="176,*">
+    <Grid Grid.Row="1" ColumnDefinitions="188,*">
 
       <!-- ============ Sidebar ============ -->
-      <Border BorderBrush="{StaticResource Line}" BorderThickness="0,0,1,0">
-        <DockPanel Margin="10,14,10,10">
-          <TextBlock DockPanel.Dock="Top" Text="Largo SDA" FontSize="14" FontWeight="SemiBold" Margin="10,0,0,16" />
-          <TextBlock DockPanel.Dock="Top" Classes="label" Text="РАБОТА" Margin="10,0,0,6" />
-
+      <Border>
+        <DockPanel Margin="10,8,10,10">
           <StackPanel DockPanel.Dock="Top" Spacing="2">
             <Button Classes="nav" Classes.active="{Binding IsCodesPage}" Click="OnShowCodes" AutomationProperties.Name="Коды">
               <Grid ColumnDefinitions="Auto,*,Auto">
                 <Path Classes="icon" Stroke="{Binding $parent[Button].Foreground}"
                       Data="M8,1.5 L13.5,3.5 V8 C13.5,11 11,13.3 8,14.5 C5,13.3 2.5,11 2.5,8 V3.5 Z M5.6,8 L7.3,9.7 L10.6,6.4" />
                 <TextBlock Grid.Column="1" Text="Коды" Margin="10,0,0,0" VerticalAlignment="Center" />
-                <TextBlock Grid.Column="2" Classes="mono" Text="{Binding AccountCount}" FontSize="11"
-                           Foreground="{StaticResource Brand}" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="2" Text="{Binding AccountCount}" FontSize="12.5"
+                           Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" />
               </Grid>
             </Button>
             <Button Classes="nav" Classes.active="{Binding IsConfirmationsPage}" Click="OnShowConfirmations" AutomationProperties.Name="Подтверждения">
@@ -170,6 +173,13 @@
                 <Path Classes="icon" Stroke="{Binding $parent[Button].Foreground}"
                       Data="M2.5,4.5 H13.5 M2.5,8 H13.5 M2.5,11.5 H8.5 M10.5,11.5 L12,13 L14.5,10.5" />
                 <TextBlock Grid.Column="1" Text="Подтверждения" Margin="10,0,0,0" VerticalAlignment="Center" />
+              </Grid>
+            </Button>
+            <Button Classes="nav" Classes.active="{Binding IsRecoveryPage}" Click="OnShowRecovery" AutomationProperties.Name="Восстановление">
+              <Grid ColumnDefinitions="Auto,*">
+                <Path Classes="icon" Stroke="{Binding $parent[Button].Foreground}"
+                      Data="M5.5,7 V5 A2.5,2.5 0 0 1 10.5,5 V7 M3.5,7 H12.5 V13.5 H3.5 Z" />
+                <TextBlock Grid.Column="1" Text="Восстановление" Margin="10,0,0,0" VerticalAlignment="Center" />
               </Grid>
             </Button>
           </StackPanel>
@@ -195,15 +205,15 @@
                       Data="M1.5,4 H6 L7.5,5.5 H14.5 V13 H1.5 Z" />
                 <StackPanel Grid.Column="1" Margin="10,0,0,0" Spacing="1">
                   <TextBlock Text="Папка maFiles" FontSize="12.5" />
-                  <TextBlock Classes="mono" Text="{Binding FolderLabel}" FontSize="10"
-                             Foreground="{StaticResource TextFaint}" TextTrimming="LeadingCharacterEllipsis" />
+                  <TextBlock Classes="mono" Text="{Binding FolderLabel}" FontSize="12"
+                             Foreground="{DynamicResource TextFaint}" TextTrimming="LeadingCharacterEllipsis" />
                 </StackPanel>
               </Grid>
             </Button>
-            <TextBlock FontSize="10.5" Foreground="{StaticResource TextMuted}" TextWrapping="Wrap" Margin="6,0,6,5"
+            <TextBlock FontSize="12" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="6,0,6,5"
                        IsVisible="{Binding !HasNotice}"
-                       Text="Перетащите сюда другую папку maFiles — аккаунты добавятся к вашим" />
-            <TextBlock FontSize="10.5" Foreground="{StaticResource Brand}" TextWrapping="Wrap" Margin="6,0,6,5"
+                       Text="Перетащите сюда другую папку maFiles: аккаунты добавятся к вашим" />
+            <TextBlock FontSize="12" Foreground="{DynamicResource Brand}" TextWrapping="Wrap" Margin="6,0,6,5"
                        IsVisible="{Binding HasNotice}" Text="{Binding Notice}" />
             </StackPanel>
           </Panel>
@@ -217,34 +227,27 @@
         <!-- Header -->
         <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto" Margin="0,0,0,12">
           <TextBlock Classes="h1" VerticalAlignment="Center"
-                     Text="{Binding IsCodesPage, Converter={x:Static app:Converters.PageTitle}}" />
-          <Border Grid.Column="1" Classes="tag" Background="{StaticResource BgSelected}" BorderThickness="0"
-                  Margin="10,0,0,0" Padding="8,3">
-            <StackPanel Orientation="Horizontal" Spacing="6">
-              <TextBlock Text="Все" FontSize="12" />
-              <TextBlock Classes="mono" Text="{Binding AccountCount}" FontSize="12" Foreground="{StaticResource Brand}" />
-            </StackPanel>
-          </Border>
-          <TextBox Grid.Column="3" Width="170" Watermark="Поиск" Text="{Binding Search}" />
+                     Text="{Binding PageTitleText}" />
+          <TextBox Grid.Column="3" Width="150" Watermark="Поиск" Text="{Binding Search}" />
           <Button Grid.Column="4" Classes="outline" Margin="6,0,0,0" Content="+ Аккаунт" Click="OnAddAccount"
                   ToolTip.Tip="Привязать мобильный Guard к аккаунту Steam" />
           <Button Grid.Column="5" Classes="outline" Margin="6,0,0,0" Content="Обновить" Click="OnReload" />
         </Grid>
 
         <!-- Status line -->
-        <TextBlock DockPanel.Dock="Bottom" Margin="0,10,0,0" FontSize="12" Foreground="{StaticResource Warn}"
+        <TextBlock DockPanel.Dock="Bottom" Margin="0,10,0,0" FontSize="12" Foreground="{DynamicResource Warn}"
                    TextTrimming="CharacterEllipsis" Text="{Binding Status}"
                    IsVisible="{Binding Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 
         <Panel>
           <!-- ===== Codes page ===== -->
-          <Grid ColumnDefinitions="*,244" IsVisible="{Binding IsCodesPage}">
+          <Grid ColumnDefinitions="*,250" IsVisible="{Binding IsCodesPage}">
             <DockPanel>
               <Grid DockPanel.Dock="Top" ColumnDefinitions="*,76" Margin="10,0,10,6">
-                <TextBlock Classes="label" Text="ЛОГИН" Margin="6,0,0,0" />
-                <TextBlock Grid.Column="1" Classes="label" Text="КОД" />
+                <TextBlock Classes="label" Text="Логин" Margin="6,0,0,0" />
+                <TextBlock Grid.Column="1" Classes="label" Text="Код" />
               </Grid>
-              <Border DockPanel.Dock="Top" Height="1" Background="{StaticResource Line}" />
+              <Border DockPanel.Dock="Top" Height="1" Background="{DynamicResource Line}" />
               <ListBox Classes="table" ItemsSource="{Binding Accounts}" SelectedItem="{Binding Selected}"
                        DoubleTapped="OnCopy">
                 <ListBox.ItemTemplate>
@@ -255,7 +258,11 @@
                           <MenuItem Header="Скопировать код" Click="OnMenuCopyCode" />
                           <MenuItem Header="Скопировать логин" Click="OnMenuCopyLogin" />
                           <MenuItem Header="Скопировать пароль" Click="OnMenuCopyPassword" />
-                          <MenuItem Header="Скопировать log:pass" Click="OnMenuCopyLoginPass" />
+                          <MenuItem Header="Скопировать логин:пароль" Click="OnMenuCopyLoginPass" />
+                          <MenuItem Header="Скопировать почту" Click="OnMenuCopyMail" IsVisible="{Binding HasMail}" />
+                          <MenuItem Header="Скопировать пароль почты" Click="OnMenuCopyMailPassword" IsVisible="{Binding HasMail}" />
+                          <MenuItem Header="Открыть почту" Click="OnMenuOpenMail" IsVisible="{Binding HasMail}" />
+                          <MenuItem Header="Выйти из почты" Click="OnMenuSignOutMail" IsVisible="{Binding HasMail}" />
                           <Separator />
                           <MenuItem Header="Задать пароль…" Click="OnMenuEditPassword" />
                           <MenuItem Header="Подтверждения" Click="OnMenuConfirmations" />
@@ -263,8 +270,8 @@
                       </Grid.ContextMenu>
                       <TextBlock Text="{Binding Name}" FontSize="13" TextTrimming="CharacterEllipsis"
                                  VerticalAlignment="Center" Margin="6,0,0,0" />
-                      <TextBlock Grid.Column="1" Classes="mono" Text="{Binding Code}" FontSize="13" FontWeight="Bold"
-                                 LetterSpacing="1.5" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="1" Text="{Binding Code}" FontSize="14" FontWeight="SemiBold"
+                                 LetterSpacing="1.2" VerticalAlignment="Center" />
                     </Grid>
                   </DataTemplate>
                 </ListBox.ItemTemplate>
@@ -276,22 +283,31 @@
             <Border Classes="card" VerticalAlignment="Top" Padding="16,14,16,14"
                     IsVisible="{Binding HasSelection}">
               <StackPanel Spacing="4">
-                <TextBlock Classes="label" Text="STEAM GUARD" />
-                <TextBlock Text="{Binding Selected.Name}" FontSize="15" FontWeight="SemiBold"
-                           TextTrimming="CharacterEllipsis" Margin="0,4,0,0" />
+                <TextBlock Text="{Binding Selected.Name}" FontSize="16" FontWeight="SemiBold"
+                           TextTrimming="CharacterEllipsis" />
 
                 <Button Classes="ghost" Height="NaN" Padding="0,8" Margin="0,8,0,0" HorizontalAlignment="Stretch"
                         HorizontalContentAlignment="Center" Click="OnCopy" ToolTip.Tip="Скопировать код">
-                  <TextBlock Classes="mono" Text="{Binding Selected.Code}" FontSize="32" FontWeight="Bold"
-                             LetterSpacing="5" Foreground="{StaticResource Text}" />
+                  <ItemsControl ItemsSource="{Binding Selected.Code}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="sys:Char">
+                        <Border Classes="guard-cell"><TextBlock Text="{Binding}" /></Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
                 </Button>
 
                 <ProgressBar Classes="countdown" Classes.expiring="{Binding IsExpiring}"
                              Minimum="0" Maximum="30" Value="{Binding SecondsLeft}" Margin="0,6,0,0" />
                 <Panel Margin="0,6,0,10">
-                  <TextBlock FontSize="12" Foreground="{StaticResource TextMuted}" IsVisible="{Binding !HasCopyHint}"
+                  <TextBlock FontSize="12" Foreground="{DynamicResource TextMuted}" IsVisible="{Binding !HasCopyHint}"
                              Text="{Binding SecondsLeft, StringFormat='Сменится через {0} с'}" />
-                  <TextBlock FontSize="12" Foreground="{StaticResource Brand}" Text="{Binding CopyHint}"
+                  <TextBlock FontSize="12" Foreground="{DynamicResource Brand}" Text="{Binding CopyHint}"
                              TextTrimming="CharacterEllipsis" IsVisible="{Binding HasCopyHint}" />
                 </Panel>
 
@@ -300,25 +316,62 @@
                 <!-- log : pass — three parts, each copies its own piece -->
                 <Border Classes="segmented" Margin="0,6,0,0">
                   <Grid ColumnDefinitions="*,32,*">
-                    <Button Classes="seg left" Content="log" Click="OnCopyLogin"
+                    <Button Classes="seg left" Content="Логин" Click="OnCopyLogin"
                             ToolTip.Tip="Скопировать логин" AutomationProperties.Name="Скопировать логин" />
                     <Button Grid.Column="1" Classes="seg" Content=":" Click="OnCopyLoginPass"
                             ToolTip.Tip="Скопировать логин:пароль" AutomationProperties.Name="Скопировать логин и пароль" />
-                    <Button Grid.Column="2" Classes="seg right" Content="pass" Click="OnCopyPassword"
+                    <Button Grid.Column="2" Classes="seg right" Content="Пароль" Click="OnCopyPassword"
                             ToolTip.Tip="Скопировать пароль" AutomationProperties.Name="Скопировать пароль" />
                   </Grid>
                 </Border>
 
                 <Button Classes="outline" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                         Margin="0,6,0,0" Content="Подтверждения" Click="OnShowConfirmations" />
+
+                <!-- R-code (revocation code from the maFile) -->
+                <Border Height="1" Background="{DynamicResource Line}" Margin="0,10,0,6" />
+                <TextBlock Classes="label" Text="R-код" />
+                <Grid ColumnDefinitions="*,Auto" Margin="0,2,0,0">
+                  <TextBlock Classes="mono" Text="{Binding Selected.RevocationText}" FontSize="14" FontWeight="SemiBold"
+                             LetterSpacing="1.5" VerticalAlignment="Center" />
+                  <Button Grid.Column="1" Classes="outline" Content="Копировать" Click="OnCopyRecoveryCode"
+                          IsEnabled="{Binding Selected.HasRevocation}" />
+                </Grid>
               </StackPanel>
             </Border>
             </ScrollViewer>
           </Grid>
 
+          <!-- ===== Recovery page: R-codes of all accounts ===== -->
+          <DockPanel IsVisible="{Binding IsRecoveryPage}">
+            <Grid DockPanel.Dock="Top" ColumnDefinitions="*,120,262" Margin="10,0,10,6">
+              <TextBlock Classes="label" Text="Логин" Margin="6,0,0,0" />
+              <TextBlock Grid.Column="1" Classes="label" Text="R-код" />
+            </Grid>
+            <Border DockPanel.Dock="Top" Height="1" Background="{DynamicResource Line}" />
+            <ListBox Classes="table" ItemsSource="{Binding Accounts}" SelectedItem="{Binding Selected}">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="app:AccountViewModel">
+                  <Grid ColumnDefinitions="*,120,262" Background="Transparent">
+                    <TextBlock Text="{Binding Name}" FontSize="13" TextTrimming="CharacterEllipsis"
+                               VerticalAlignment="Center" Margin="6,0,0,0" />
+                    <SelectableTextBlock Grid.Column="1" Classes="mono" Text="{Binding RevocationText}" FontSize="13"
+                                         FontWeight="Bold" LetterSpacing="1.5" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Right">
+                      <Button Classes="outline" Content="Копировать" Click="OnCopyRecoveryCode"
+                              IsEnabled="{Binding HasRevocation}" />
+                      <Button Classes="outline" Content="Отвязать Guard" Click="OnAskUnlink"
+                              IsEnabled="{Binding HasRevocation}" />
+                    </StackPanel>
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </DockPanel>
+
           <!-- ===== Confirmations page ===== -->
           <Grid ColumnDefinitions="190,*" IsVisible="{Binding IsConfirmationsPage}">
-            <Border BorderBrush="{StaticResource Line}" BorderThickness="0,0,1,0" Padding="0,0,10,0">
+            <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0" Padding="0,0,10,0">
               <ListBox Classes="table compact" ItemsSource="{Binding Accounts}" SelectedItem="{Binding Selected}">
                 <ListBox.ItemTemplate>
                   <DataTemplate x:DataType="app:AccountViewModel">
@@ -334,8 +387,8 @@
               <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto,Auto" Margin="0,0,0,10">
                 <StackPanel VerticalAlignment="Center" Spacing="2">
                   <TextBlock Text="{Binding Selected.Name}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                  <TextBlock Classes="mono" FontSize="11" Foreground="{StaticResource TextMuted}"
-                             Text="{Binding Confirmations.Count, StringFormat='ожидают: {0}'}" />
+                  <TextBlock FontSize="12.5" Foreground="{DynamicResource TextMuted}"
+                             Text="{Binding Confirmations.Count, StringFormat='Ждут ответа: {0}'}" />
                 </StackPanel>
                 <Button Grid.Column="1" Classes="outline" Content="Обновить" Click="OnRefreshConfirmations"
                         IsEnabled="{Binding !ConfBusy}" />
@@ -345,7 +398,7 @@
                         Click="OnAcceptAll" IsEnabled="{Binding CanAct}" />
               </Grid>
 
-              <TextBlock DockPanel.Dock="Top" Text="{Binding ConfError}" Foreground="{StaticResource Danger}"
+              <TextBlock DockPanel.Dock="Top" Text="{Binding ConfError}" Foreground="{DynamicResource Danger}"
                          FontSize="12.5" TextWrapping="Wrap" Margin="0,0,0,12" IsVisible="{Binding HasConfError}" />
 
               <Panel>
@@ -354,7 +407,7 @@
                         IsVisible="{Binding NeedsLogin}">
                   <StackPanel Spacing="10">
                     <TextBlock Text="Вход в Steam" FontSize="14" FontWeight="SemiBold" />
-                    <TextBlock FontSize="12.5" Foreground="{StaticResource TextDim}" TextWrapping="Wrap"
+                    <TextBlock FontSize="12.5" Foreground="{DynamicResource TextDim}" TextWrapping="Wrap"
                                Text="Нужен один раз для этого аккаунта. Код Steam Guard подставится сам, сессия сохранится в maFile. Пароль сохраняется, только если отмечено «Запомнить пароль»." />
                     <TextBox Classes="mono" Text="{Binding Selected.Name}" IsReadOnly="True" Margin="0,4,0,0" />
                     <TextBox PasswordChar="•" Watermark="Пароль Steam" Text="{Binding Password}" KeyDown="OnPasswordKeyDown" />
@@ -366,12 +419,12 @@
                 </Border>
 
                 <!-- Loading / empty -->
-                <TextBlock Text="Загрузка…" Foreground="{StaticResource TextMuted}" HorizontalAlignment="Center"
+                <TextBlock Text="Загрузка…" Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Center"
                            VerticalAlignment="Center" IsVisible="{Binding ConfBusy}" />
                 <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="6" IsVisible="{Binding ShowEmpty}">
                   <TextBlock Text="Подтверждений нет" FontSize="15" HorizontalAlignment="Center" />
                   <TextBlock Text="Новые обмены и лоты маркета появятся здесь" FontSize="12.5"
-                             Foreground="{StaticResource TextMuted}" HorizontalAlignment="Center" />
+                             Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Center" />
                 </StackPanel>
 
                 <!-- List -->
@@ -389,15 +442,15 @@
                             <StackPanel Spacing="5">
                               <StackPanel Orientation="Horizontal" Spacing="8">
                                 <Border Classes="tag">
-                                  <TextBlock Classes="mono" Text="{Binding Kind}" FontSize="10.5"
-                                             Foreground="{StaticResource TextDim}" />
+                                  <TextBlock Classes="mono" Text="{Binding Kind}" FontSize="12"
+                                             Foreground="{DynamicResource TextDim}" />
                                 </Border>
-                                <TextBlock Classes="mono" Text="{Binding Time}" FontSize="11"
-                                           Foreground="{StaticResource TextFaint}" VerticalAlignment="Center" />
+                                <TextBlock Classes="mono" Text="{Binding Time}" FontSize="12"
+                                           Foreground="{DynamicResource TextFaint}" VerticalAlignment="Center" />
                               </StackPanel>
                               <TextBlock Text="{Binding Headline}" FontSize="13" FontWeight="SemiBold"
                                          TextTrimming="CharacterEllipsis" />
-                              <TextBlock Text="{Binding Summary}" FontSize="12.5" Foreground="{StaticResource TextDim}"
+                              <TextBlock Text="{Binding Summary}" FontSize="12.5" Foreground="{DynamicResource TextDim}"
                                          TextWrapping="Wrap" IsVisible="{Binding HasSummary}" />
                             </StackPanel>
                             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="16,0,0,0"
@@ -418,16 +471,41 @@
       </DockPanel>
     </Grid>
 
-    <!-- ============ Password dialog (overlay) ============ -->
-    <Grid Grid.Row="1" Background="#B8000000" IsVisible="{Binding IsPrompting}">
-      <Border Classes="card" Background="#121214" Width="380" Padding="20" VerticalAlignment="Center">
+    <!-- ============ Unlink Guard (overlay) ============ -->
+    <Grid Grid.Row="1" Background="{DynamicResource Shade}" IsVisible="{Binding IsUnlinking}">
+      <Border Classes="card" Background="{DynamicResource Popup}" Width="400" Padding="20" VerticalAlignment="Center">
         <StackPanel Spacing="12">
           <StackPanel Spacing="2" HorizontalAlignment="Center">
-            <TextBlock Classes="label" Text="ПАРОЛЬ STEAM" HorizontalAlignment="Center" />
+            <TextBlock Classes="label" Text="Отвязать Guard" HorizontalAlignment="Center" />
+            <TextBlock Text="{Binding UnlinkAccount.Name}" FontSize="16" FontWeight="SemiBold"
+                       HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+          <TextBlock FontSize="12.5" Foreground="{DynamicResource TextDim}" TextWrapping="Wrap" TextAlignment="Center"
+                     Text="Мобильный Guard будет снят. Steam вернётся к кодам по почте, а обмены и торговая площадка ограничатся на время. Файл maFile не удаляется — он переедет в папку «maFiles-отвязанные»." />
+          <TextBlock Text="{Binding UnlinkError}" Foreground="{DynamicResource Danger}" FontSize="12.5"
+                     TextWrapping="Wrap" TextAlignment="Center" IsVisible="{Binding HasUnlinkError}" />
+          <TextBlock Text="Подождите…" Foreground="{DynamicResource TextMuted}" FontSize="12.5" TextAlignment="Center"
+                     IsVisible="{Binding UnlinkBusy}" />
+          <Grid ColumnDefinitions="*,8,*">
+            <Button Classes="outline" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                    Content="Отмена" Click="OnUnlinkCancel" IsEnabled="{Binding UnlinkNotBusy}" />
+            <Button Grid.Column="2" Classes="solid" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                    Content="Отвязать" Click="OnUnlinkConfirm" IsEnabled="{Binding UnlinkNotBusy}" />
+          </Grid>
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <!-- ============ Password dialog (overlay) ============ -->
+    <Grid Grid.Row="1" Background="{DynamicResource Shade}" IsVisible="{Binding IsPrompting}">
+      <Border Classes="card" Background="{DynamicResource Popup}" Width="380" Padding="20" VerticalAlignment="Center">
+        <StackPanel Spacing="12">
+          <StackPanel Spacing="2" HorizontalAlignment="Center">
+            <TextBlock Classes="label" Text="Пароль Steam" HorizontalAlignment="Center" />
             <TextBlock Text="{Binding PromptAccount.Name}" FontSize="16" FontWeight="SemiBold"
                        HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
           </StackPanel>
-          <TextBlock Text="{Binding PromptText}" FontSize="12.5" Foreground="{StaticResource TextDim}"
+          <TextBlock Text="{Binding PromptText}" FontSize="12.5" Foreground="{DynamicResource TextDim}"
                      TextWrapping="Wrap" TextAlignment="Center" />
           <TextBox x:Name="PromptPasswordBox" PasswordChar="•" RevealPassword="{Binding #PromptReveal.IsChecked}"
                    Watermark="Пароль" Text="{Binding PromptPassword}" KeyDown="OnPromptKeyDown"
@@ -446,15 +524,15 @@
             <Button Grid.Column="2" Classes="solid" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                     Content="Сохранить" Click="OnPromptSave" AutomationProperties.Name="Сохранить пароль" />
           </Grid>
-          <TextBlock FontSize="11" Foreground="{StaticResource TextMuted}" TextWrapping="Wrap" TextAlignment="Center"
+          <TextBlock FontSize="12" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" TextAlignment="Center"
                      Text="Пароль шифруется Windows и хранится в папке maFiles. Вводится один раз." />
         </StackPanel>
       </Border>
     </Grid>
 
     <!-- ============ Link wizard (overlay) ============ -->
-    <Grid Grid.Row="1" Background="#B8000000" IsVisible="{Binding IsLinking}">
-      <Border Classes="card" Background="#121214" Width="420" Padding="20" VerticalAlignment="Center"
+    <Grid Grid.Row="1" Background="{DynamicResource Shade}" IsVisible="{Binding IsLinking}">
+      <Border Classes="card" Background="{DynamicResource Popup}" Width="420" Padding="20" VerticalAlignment="Center"
               DataContext="{Binding Link}" x:DataType="app:LinkViewModel">
         <StackPanel Spacing="12">
           <StackPanel.Styles>
@@ -468,7 +546,7 @@
 
           <Panel>
             <StackPanel Spacing="2" HorizontalAlignment="Center">
-              <TextBlock Classes="label" Text="НОВЫЙ АККАУНТ" />
+              <TextBlock Classes="label" Text="Новый аккаунт" />
               <TextBlock Text="{Binding Title}" FontSize="17" FontWeight="SemiBold" />
             </StackPanel>
             <Button Classes="caption" Width="32" Height="32" CornerRadius="6" Margin="0,-6,-8,0"
@@ -486,7 +564,7 @@
                 <StackPanel Grid.Column="1" Margin="14,0,0,0" Spacing="3">
                   <TextBlock Text="Через логин и пароль" FontSize="14" FontWeight="SemiBold" TextAlignment="Left" />
                   <TextBlock Text="Привязать мобильный Guard к аккаунту, где его ещё нет" FontSize="12"
-                             Foreground="{StaticResource TextDim}" TextWrapping="Wrap" TextAlignment="Left" />
+                             Foreground="{DynamicResource TextDim}" TextWrapping="Wrap" TextAlignment="Left" />
                 </StackPanel>
               </Grid>
             </Button>
@@ -496,7 +574,17 @@
                 <StackPanel Grid.Column="1" Margin="14,0,0,0" Spacing="3">
                   <TextBlock Text="Из файла .maFile" FontSize="14" FontWeight="SemiBold" TextAlignment="Left" />
                   <TextBlock Text="Выбрать готовый файл (или несколько) — он скопируется в вашу папку" FontSize="12"
-                             Foreground="{StaticResource TextDim}" TextWrapping="Wrap" TextAlignment="Left" />
+                             Foreground="{DynamicResource TextDim}" TextWrapping="Wrap" TextAlignment="Left" />
+                </StackPanel>
+              </Grid>
+            </Button>
+            <Button Classes="choice" Click="OnChooseBatch" AutomationProperties.Name="Списком">
+              <Grid ColumnDefinitions="Auto,*">
+                <Path Classes="code-icon" Data="M3,5 H25 M3,14 H25 M3,23 H25" />
+                <StackPanel Grid.Column="1" Margin="14,0,0,0" Spacing="3">
+                  <TextBlock Text="Списком" FontSize="14" FontWeight="SemiBold" TextAlignment="Left" />
+                  <TextBlock Text="Вставить строки логин:пароль:почта:пароль почты — привязка по очереди" FontSize="12"
+                             Foreground="{DynamicResource TextDim}" TextWrapping="Wrap" TextAlignment="Left" />
                 </StackPanel>
               </Grid>
             </Button>
@@ -504,18 +592,57 @@
 
           <!-- Step 1: credentials -->
           <StackPanel Spacing="10" IsVisible="{Binding IsCredentials}">
-            <TextBlock FontSize="12.5" Foreground="{StaticResource TextDim}" TextWrapping="Wrap"
+            <TextBlock FontSize="12.5" Foreground="{DynamicResource TextDim}" TextWrapping="Wrap"
                        Text="Войдите в аккаунт без мобильного Guard. Largo SDA станет его аутентификатором, maFile появится в текущей папке." />
             <TextBox Watermark="Логин Steam" Text="{Binding Login}" />
             <TextBox PasswordChar="•" Watermark="Пароль" Text="{Binding Password}" KeyDown="OnLinkKeyDown" />
-            <CheckBox Content="Запомнить пароль для log:pass" FontSize="12.5" HorizontalAlignment="Center"
+            <CheckBox Content="Запомнить пароль" FontSize="12.5" HorizontalAlignment="Center"
                       IsChecked="{Binding RememberPassword}" />
+            <StackPanel Spacing="6" IsVisible="{Binding MailAvailable}">
+              <TextBlock FontSize="12.5" Foreground="{DynamicResource TextDim}" TextWrapping="Wrap" Margin="0,4,0,0"
+                         Text="Почта Outlook/Hotmail (необязательно): SDA откроет вход, введёт адрес и скопирует пароль — вставьте его Ctrl+V" />
+              <TextBox Watermark="Почта Outlook / Hotmail" Text="{Binding MailAddress}" />
+              <TextBox PasswordChar="•" Watermark="Пароль почты" Text="{Binding MailPassword}" KeyDown="OnLinkKeyDown" />
+              <TextBlock FontSize="12" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap"
+                         Text="Коды из писем Steam подставятся сами. Окно почты останется открытым рядом: проверки Microsoft (капча, подтверждение) пройдите в нём вручную." />
+            </StackPanel>
+          </StackPanel>
+
+          <!-- List mode: paste the lines -->
+          <StackPanel Spacing="10" IsVisible="{Binding IsBatch}">
+            <TextBlock FontSize="12.5" Foreground="{DynamicResource TextDim}" TextWrapping="Wrap"
+                       Text="По одной строке на аккаунт: логин:пароль или логин:пароль:почта:пароль почты. Между аккаунтами пауза 30 секунд." />
+            <TextBox AcceptsReturn="True" TextWrapping="NoWrap" MinHeight="150" MaxHeight="220"
+                     FontFamily="{StaticResource Mono}" FontSize="12" HorizontalContentAlignment="Left"
+                     VerticalContentAlignment="Top" Watermark="login:password:mail@outlook.com:mailpassword"
+                     Text="{Binding BatchText}" />
+            <TextBlock FontSize="12" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap"
+                       Text="Коды из писем берутся только у тех, у кого указана почта Outlook / Hotmail. Остальным придёт письмо или SMS, которое в списке не ввести — такие аккаунты пропустятся с ошибкой." />
+          </StackPanel>
+
+          <!-- List mode: progress -->
+          <StackPanel Spacing="8" IsVisible="{Binding IsBatchRun}">
+            <ScrollViewer MaxHeight="260" VerticalScrollBarVisibility="Auto">
+              <ItemsControl ItemsSource="{Binding Rows}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="app:BatchRow">
+                    <Grid ColumnDefinitions="110,*" Margin="0,3">
+                      <TextBlock Text="{Binding Login}" TextAlignment="Left" TextTrimming="CharacterEllipsis"
+                                 VerticalAlignment="Top" FontSize="12.5" />
+                      <TextBlock Grid.Column="1" Text="{Binding Status}" Foreground="{Binding StatusBrush}"
+                                 TextAlignment="Left" TextWrapping="Wrap" FontSize="12.5" Margin="8,0,0,0" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+            <TextBlock Text="{Binding BatchSummary}" FontSize="12.5" Foreground="{DynamicResource TextDim}" />
           </StackPanel>
 
           <!-- Step 2: email code for the login -->
           <StackPanel Spacing="12" IsVisible="{Binding IsEmailCode}">
-            <TextBlock FontSize="15" Foreground="{StaticResource TextDim}">
-              <Run Text="Аккаунт: " /><Run Text="{Binding AccountLabel}" FontWeight="Bold" Foreground="{StaticResource Text}" />
+            <TextBlock FontSize="15" Foreground="{DynamicResource TextDim}">
+              <Run Text="Аккаунт: " /><Run Text="{Binding AccountLabel}" FontWeight="Bold" Foreground="{DynamicResource Text}" />
             </TextBlock>
             <Border Classes="code-card">
               <StackPanel Spacing="16">
@@ -528,25 +655,27 @@
                 </StackPanel>
               </StackPanel>
             </Border>
-            <TextBlock FontSize="12" Foreground="{StaticResource TextMuted}" TextWrapping="Wrap"
+            <TextBlock FontSize="12" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap"
                        Text="Письмо пришло на почту, привязанную к аккаунту. Проверьте папку «Спам», если его нет." />
+            <Button Classes="outline" HorizontalAlignment="Center" Content="Ввести вручную" Click="OnMailManual"
+                    IsVisible="{Binding MailWaiting}" />
           </StackPanel>
 
           <!-- Step 3: R-code + activation code -->
           <StackPanel Spacing="10" IsVisible="{Binding IsActivation}">
-            <Border Classes="card" Background="{StaticResource Bg}" Padding="16">
+            <Border Classes="card" Background="{DynamicResource Bg}" Padding="16">
               <StackPanel Spacing="8">
-                <TextBlock Classes="label" Text="КОД ВОССТАНОВЛЕНИЯ" Foreground="{StaticResource Warn}" />
+                <TextBlock Classes="label" Text="Код восстановления" Foreground="{DynamicResource Warn}" />
                 <SelectableTextBlock Classes="mono" Text="{Binding RevocationCode}" FontSize="28" FontWeight="Bold"
                                      LetterSpacing="4" FontFamily="{StaticResource Mono}"
                                      HorizontalAlignment="Center" TextAlignment="Center" />
-                <TextBlock FontSize="12" Foreground="{StaticResource TextDim}" TextWrapping="Wrap"
+                <TextBlock FontSize="12" Foreground="{DynamicResource TextDim}" TextWrapping="Wrap"
                            Text="Запишите его. Только с ним можно снять Guard, если maFile потеряется. Он также сохранён в maFile." />
                 <Button Classes="outline" HorizontalAlignment="Center" Content="Скопировать R-код" Click="OnCopyRevocation" />
               </StackPanel>
             </Border>
-            <TextBlock FontSize="15" Foreground="{StaticResource TextDim}" Margin="0,4,0,0">
-              <Run Text="Аккаунт: " /><Run Text="{Binding AccountLabel}" FontWeight="Bold" Foreground="{StaticResource Text}" />
+            <TextBlock FontSize="15" Foreground="{DynamicResource TextDim}" Margin="0,4,0,0">
+              <Run Text="Аккаунт: " /><Run Text="{Binding AccountLabel}" FontWeight="Bold" Foreground="{DynamicResource Text}" />
             </TextBlock>
             <Border Classes="code-card">
               <StackPanel Spacing="16">
@@ -562,22 +691,26 @@
                 </StackPanel>
               </StackPanel>
             </Border>
+            <Button Classes="outline" HorizontalAlignment="Center" Content="Ввести вручную" Click="OnMailManual"
+                    IsVisible="{Binding MailWaiting}" />
           </StackPanel>
 
           <!-- Step 4: done -->
           <StackPanel Spacing="8" IsVisible="{Binding IsDone}">
-            <TextBlock Text="Guard привязан" FontSize="15" Foreground="{StaticResource Brand}" />
-            <TextBlock FontSize="12.5" Foreground="{StaticResource TextDim}" TextWrapping="Wrap"
+            <TextBlock Text="Guard привязан" FontSize="15" Foreground="{DynamicResource Brand}" />
+            <TextBlock FontSize="12.5" Foreground="{DynamicResource TextDim}" TextWrapping="Wrap"
                        Text="Теперь коды для входа и подтверждения обменов берутся из Largo SDA. Сделайте копию папки maFiles." />
             <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center">
-              <TextBlock Classes="label" Text="КОД СЕЙЧАС" VerticalAlignment="Center" />
+              <TextBlock Classes="label" Text="Код сейчас" VerticalAlignment="Center" />
               <TextBlock Classes="mono" Text="{Binding GuardCode}" FontSize="18" FontWeight="Bold" LetterSpacing="3" />
             </StackPanel>
           </StackPanel>
 
-          <TextBlock Text="{Binding Error}" Foreground="{StaticResource Danger}" FontSize="12.5" TextWrapping="Wrap"
+          <TextBlock Text="{Binding Error}" Foreground="{DynamicResource Danger}" FontSize="12.5" TextWrapping="Wrap"
                      IsVisible="{Binding HasError}" />
-          <TextBlock Text="Подождите…" Foreground="{StaticResource TextMuted}" FontSize="12.5" IsVisible="{Binding Busy}" />
+          <TextBlock Text="{Binding MailStatus}" Foreground="{DynamicResource TextDim}" FontSize="12.5" TextWrapping="Wrap"
+                     IsVisible="{Binding HasMailStatus}" />
+          <TextBlock Text="Подождите…" Foreground="{DynamicResource TextMuted}" FontSize="12.5" IsVisible="{Binding Busy}" />
 
           <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" Margin="0,4,0,0">
             <Button Classes="outline" Content="Отмена" Click="OnLinkCancel" IsVisible="{Binding CanCancel}" />

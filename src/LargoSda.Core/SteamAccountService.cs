@@ -26,6 +26,14 @@ public sealed class SteamAccountService(HttpClient http, SteamTime time)
     public Task<bool> DenyAsync(MaFile account, IReadOnlyCollection<Confirmation> items, CancellationToken ct = default) =>
         WithSessionAsync(account, () => _confirmations.DenyAsync(account, items, time.Now, ct), ct);
 
+    /// <summary>
+    /// Takes Guard off the account with the R-code from the maFile. Uses the saved session (refreshed like for confirmations);
+    /// <see cref="SessionExpiredException"/> when the account has to be signed in again.
+    /// </summary>
+    public Task<RemoveResult> RemoveAuthenticatorAsync(MaFile account, CancellationToken ct = default) =>
+        WithSessionAsync(account, () => new AuthenticatorRemover(http).RemoveAsync(
+            account.RevocationCode ?? "", account.Session!.AccessToken!, ct), ct);
+
     private async Task<T> WithSessionAsync<T>(MaFile account, Func<Task<T>> call, CancellationToken ct)
     {
         if (!HasSession(account)) throw new SessionExpiredException();

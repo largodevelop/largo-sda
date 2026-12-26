@@ -13,3 +13,9 @@ manifest.json
 passwords.dpapi.json
 LargoSDA.settings.json
 *.unfinished
+
+LargoSDA.mail.dpapi
+LargoSDA.log
+mail-profiles/
+publish-next/
+publish-new/

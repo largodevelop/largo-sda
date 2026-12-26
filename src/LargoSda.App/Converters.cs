@@ -14,6 +14,7 @@ public static class Converters
             LinkStep.Credentials => "Войти",
             LinkStep.EmailCode => "Продолжить",
             LinkStep.Activation => "Включить Guard",
+            LinkStep.Batch => "Начать",
             _ => "Готово",
         });
 }
